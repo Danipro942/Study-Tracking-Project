@@ -1,0 +1,178 @@
+.Layoutcontainer {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+
+}
+
+.sidebarContainer {
+    display: flex;
+    flex: 0 0 20%;
+    /* border-right: 1px solid #333; */
+    flex-direction: column;
+    padding: 10px;
+
+
+}
+
+.mainContent {
+    flex: 1;
+    width: 100%;
+}
+
+/* ── Wave wrapper ── */
+/* ── Wave wrapper ── */
+.waveWrapper {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 75%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Mancha azul */
+.waveBlue {
+    position: absolute;
+    bottom: -80px;
+    left: -10%;
+    width: 100%;
+    height: 580px;
+    background: radial-gradient(ellipse 60% 50% at 15% 100%,
+            rgba(79, 142, 255, 0.55) 0%,
+            rgba(79, 142, 255, 0.25) 35%,
+            rgba(79, 142, 255, 0.08) 60%,
+            transparent 100%);
+    filter: blur(12px);
+    animation: slideLeft 8s ease-in-out infinite;
+    /* más rápido: era 10s */
+}
+
+/* Mancha morada */
+.wavePurple {
+    position: absolute;
+    bottom: -60px;
+    right: -10%;
+    width: 100%;
+    height: 560px;
+    background: radial-gradient(ellipse 60% 50% at 85% 100%,
+            rgba(162, 89, 255, 0.50) 0%,
+            rgba(162, 89, 255, 0.22) 35%,
+            rgba(162, 89, 255, 0.07) 60%,
+            transparent 100%);
+    filter: blur(12px);
+    animation: slideRight 10s ease-in-out infinite;
+    /* más rápido: era 12s */
+}
+
+/* Mezcla central */
+.waveBlend {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 70%;
+    background: radial-gradient(ellipse 100% 60% at 50% 100%,
+            rgba(100, 80, 255, 0.25) 0%,
+            rgba(100, 80, 255, 0.10) 40%,
+            transparent 100%);
+    filter: blur(20px);
+    animation: slideBlend 9s ease-in-out infinite;
+    /* más rápido: era 14s */
+}
+
+/* Fade superior */
+.waveFade {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top,
+            transparent 0%,
+            var(--bg-dark-main) 100%);
+    opacity: 0.35;
+}
+
+/* ── Keyframes ── */
+@keyframes slideLeft {
+    0% {
+        transform: translateX(0) translateY(0) scaleX(1);
+
+    }
+
+    25% {
+        transform: translateX(-8%) translateY(-30px) scaleX(1.03);
+    }
+
+    50% {
+        transform: translateX(-16%) translateY(15px) scaleX(0.97);
+    }
+
+    75% {
+        transform: translateX(-8%) translateY(-20px) scaleX(1.04);
+    }
+
+    100% {
+        transform: translateX(0) translateY(0) scaleX(1);
+    }
+}
+
+@keyframes slideRight {
+    0% {
+        transform: translateX(0) translateY(0) scaleX(1)
+    }
+
+    25% {
+        transform: translateX(8%) translateY(25px) scaleX(1.04);
+    }
+
+    50% {
+        transform: translateX(16%) translateY(-20px) scaleX(0.96);
+    }
+
+    75% {
+        transform: translateX(8%) translateY(30px) scaleX(1.03);
+    }
+
+    100% {
+        transform: translateX(0) translateY(0) scaleX(1);
+    }
+}
+
+@keyframes slideBlend {
+    0% {
+        transform: translateX(calc(-50% - 60px)) translateY(20px) scaleX(0.95);
+    }
+
+    25% {
+        transform: translateX(-50%) translateY(-25px) scaleX(1.03);
+    }
+
+    50% {
+        transform: translateX(calc(-50% + 60px)) translateY(15px) scaleX(1.06);
+    }
+
+    75% {
+        transform: translateX(-50%) translateY(-30px) scaleX(0.97);
+    }
+
+    100% {
+        transform: translateX(calc(-50% - 60px)) translateY(20px) scaleX(0.95);
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

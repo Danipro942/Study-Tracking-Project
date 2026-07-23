@@ -1,0 +1,12 @@
+node_modules
+dist
+out
+.DS_Store
+.eslintcache
+*.log*
+venv
+pyinstaller_dist
+pyinstaller_build
+.env
+.env.*
+study-tracker/src/main/backend/main copy.py

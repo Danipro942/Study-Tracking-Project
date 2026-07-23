@@ -1,0 +1,167 @@
+.card {
+    background: linear-gradient(160deg, rgba(60, 40, 100, 0.25) 0%, var(--bg-dark-main) 100%);
+    border: 1px solid rgba(162, 89, 255, 0.15);
+    border-radius: 1.25rem;
+    box-shadow:
+        0 8px 40px rgba(0, 0, 0, 0.5),
+        0 0 60px rgba(79, 142, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* ── Header ── */
+.header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.header h1 {
+    font-family: "Playwrite GB S", cursive;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.05em;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.header p {
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--text-color-main) 40%, transparent);
+    margin: 0;
+}
+
+/* ── Divider ── */
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(162, 89, 255, 0.25), rgba(79, 142, 255, 0.25), transparent);
+}
+
+/* ── Form ── */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.fieldGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.fieldGroup label {
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: color-mix(in srgb, var(--accent-purple) 70%, var(--text-color-main));
+}
+
+.inputWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.inputIcon {
+    position: absolute;
+    left: 10px;
+    color: color-mix(in srgb, var(--accent-blue) 50%, transparent);
+    font-size: 0.95rem;
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.inputWrapper:focus-within .inputIcon {
+    color: var(--accent-blue);
+}
+
+.fieldGroup input {
+    width: 100%;
+    padding: 9px 12px 9px 34px;
+    background: rgba(79, 142, 255, 0.04);
+    border: 1px solid rgba(162, 89, 255, 0.12);
+    border-radius: 10px;
+    color: var(--text-color-main);
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+}
+
+.fieldGroup input::placeholder {
+    color: #ffffff66;
+}
+
+.fieldGroup input:focus {
+    background: rgba(79, 142, 255, 0.07);
+    border-color: rgba(79, 142, 255, 0.4);
+    box-shadow:
+        0 0 0 3px rgba(79, 142, 255, 0.08),
+        0 0 16px rgba(79, 142, 255, 0.08);
+}
+
+/* ── Submit Button ── */
+.submitBtn {
+    width: 100%;
+    padding: 0.75rem;
+    margin-top: 0.25rem;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 10px;
+    cursor: pointer;
+
+    border: 1px solid rgba(162, 89, 255, 0.12);
+    background: rgba(255, 255, 255, 0.08);
+    color: #dfdfd8;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.04);
+}
+
+.submitBtn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 28px rgba(255, 255, 255, 0.08);
+    transform: translateY(-1px);
+}
+
+.submitBtn:active {
+    transform: scale(0.98);
+}
+
+/* ── Footer link ── */
+.footer {
+    text-align: center;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    font-size: 0.78rem;
+    color: color-mix(in srgb, var(--text-color-main) 35%, transparent);
+}
+
+.footer a {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+    font-weight: 600;
+    transition: opacity 0.2s ease;
+}
+
+.footer a:hover {
+    opacity: 0.8;
+}

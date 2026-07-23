@@ -1,0 +1,65 @@
+.currentStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem 0.4rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    transition: all 0.3s ease;
+
+}
+
+/* Punto indicador */
+.currentStatus::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+}
+
+.studying {
+    background: rgba(60, 130, 255, 0.1);
+    border: 1px solid rgba(60, 130, 255, 0.3);
+    color: rgba(120, 175, 255, 0.9);
+    box-shadow: 0 0 16px rgba(60, 130, 255, 0.08);
+}
+
+.studying::before {
+    background: rgb(80, 150, 255);
+    box-shadow: 0 0 6px rgba(80, 150, 255, 0.8);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.distracted {
+    background: rgba(255, 70, 70, 0.1);
+    border: 1px solid rgba(255, 70, 70, 0.3);
+    color: rgba(255, 140, 140, 0.9);
+    box-shadow: 0 0 16px rgba(255, 70, 70, 0.08);
+}
+
+.distracted::before {
+    background: rgb(255, 80, 80);
+    box-shadow: 0 0 6px rgba(255, 80, 80, 0.8);
+    animation: pulse 1s ease-in-out infinite;
+    /* más rápido cuando está distraído */
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.4;
+        transform: scale(0.75);
+    }
+}

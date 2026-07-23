@@ -1,0 +1,59 @@
+appId: com.electron.app
+productName: study-tracker
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  # venv/ is dev-only (used to run main.py directly) and its Python
+  # interpreter is a symlink to a machine-specific path outside the project —
+  # electron-builder refuses to package it as an "unsafe path" anyway. The
+  # packaged app instead ships the PyInstaller executable via extraResources.
+  - '!venv{,/**}'
+  - '!pyinstaller_dist{,/**}'
+  - '!pyinstaller_build{,/**}'
+asarUnpack:
+  - resources/**
+# The standalone Python backend (built with PyInstaller — run `npm run
+# build:backend` before packaging) gets copied next to the app instead of
+# into app.asar, since it's a native executable, not JS. main/index.ts reads
+# it back from process.resourcesPath when app.isPackaged is true.
+extraResources:
+  - from: pyinstaller_dist/study-tracker-backend
+    to: backend/study-tracker-backend
+win:
+  executableName: study-tracker
+nsis:
+  artifactName: ${name}-${version}-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+mac:
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    - NSCameraUsageDescription: Application requests access to the device's camera.
+    - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
+    - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
+    - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+  notarize: false
+dmg:
+  artifactName: ${name}-${version}.${ext}
+linux:
+  target:
+    - AppImage
+    - snap
+    - deb
+  maintainer: electronjs.org
+  category: Utility
+appImage:
+  artifactName: ${name}-${version}.${ext}
+npmRebuild: false
+publish:
+  provider: generic
+  url: https://example.com/auto-updates
+electronDownload:
+  mirror: https://npmmirror.com/mirrors/electron/

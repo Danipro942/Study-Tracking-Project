@@ -1,0 +1,254 @@
+.sidebarContainer {
+    background: linear-gradient(160deg, var(--bg-dark-second) 0%, var(--bg-dark-main) 100%);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: .5rem 0.75rem;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+.ContentSidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+/* ── Search ── */
+.searchForm {
+    display: flex;
+    margin-bottom: 1.25rem;
+}
+
+.searchInputWrapper {
+    position: relative;
+    width: 100%;
+}
+
+.searchIconInside {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: color-mix(in srgb, var(--text-color-main) 40%, transparent);
+    font-size: 0.95rem;
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.searchInputWrapper:focus-within .searchIconInside {
+    color: var(--text-color-main);
+}
+
+.searchForm input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    outline: none;
+    background: rgba(255, 255, 255, 0.05);
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--text-color-main);
+    letter-spacing: 0.01em;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.searchForm input::placeholder {
+    color: color-mix(in srgb, var(--text-color-main) 30%, transparent);
+}
+
+.searchForm input:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.05),
+        0 0 16px rgba(255, 255, 255, 0.04);
+}
+
+/* ── Options ── */
+.sidebarOptions {
+    padding: 0.25rem 0 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 0.5rem;
+}
+
+.listOptions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    margin: 0.15rem 0;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.listOptions:hover {
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateX(2px);
+}
+
+.listOptions:active {
+    transform: translateX(2px) scale(0.98);
+}
+
+.listOptions i {
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+    color: var(--text-color-main);
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+
+.listOptions span {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-color-main);
+    letter-spacing: 0.01em;
+}
+
+/* ── Item List ── */
+
+.ListOptionsContainer {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    /* crucial para que flex no ignore el overflow */
+    overflow-x: hidden;
+}
+
+.ItemList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+
+    /* Scrollbar personalizado */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.sectionLabel {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: color-mix(in srgb, var(--text-color-main) 30%, transparent);
+    padding: 0.5rem 0.6rem 0.3rem;
+    margin: 0;
+}
+
+.itemClasses {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.15s ease;
+
+}
+
+.itemClasses:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(2px);
+}
+
+.itemClasses span {
+    font-size: 0.875rem;
+    color: color-mix(in srgb, var(--text-color-main) 70%, transparent);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: color 0.18s ease;
+}
+
+.itemClasses:hover span {
+    color: var(--text-color-main);
+}
+
+.itemClasses i {
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--text-color-main) 30%, transparent);
+    transition: color 0.18s ease, opacity 0.18s ease;
+    padding: 0 0.2rem;
+}
+
+.itemClasses:hover i {
+    color: var(--text-color-main);
+}
+
+/* ── Profile Options ── */
+
+.OptionsProfile {
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: row;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ProfileInfo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.ImageProfile img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ProfileActions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.listActionOptions {
+    display: flex;
+    align-items: center;
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.listActionOptions:hover {
+    background: rgba(255, 255, 255, 0.05);
+
+}
+
+.selected {
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.noTask {
+    font-size: .7rem;
+    text-align: center;
+    padding: 1rem 0;
+    user-select: none;
+    color: #ffffff41;
+    text-transform: uppercase;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    font-weight: bold;
+
+}

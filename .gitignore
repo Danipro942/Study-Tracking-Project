@@ -1,0 +1,5 @@
+# server/ is its own separate git repo, already published at
+# github.com/Danipro942/Tracking-Study-Server — not part of this repo.
+server/
+
+.DS_Store

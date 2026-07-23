@@ -1,0 +1,34 @@
+.authContainer {
+    min-height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-dark-main);
+    position: relative;
+    overflow: hidden;
+}
+
+.authContainer::before {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79, 142, 255, 0.07) 0%, transparent 70%);
+    top: -100px;
+    left: -150px;
+    pointer-events: none;
+}
+
+.authContainer::after {
+    content: '';
+    position: absolute;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(162, 89, 255, 0.07) 0%, transparent 70%);
+    bottom: -80px;
+    right: -100px;
+    pointer-events: none;
+}

@@ -1,0 +1,84 @@
+.background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    background: var(--bg-dark-main);
+}
+
+.orb1 {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            rgba(79, 142, 255, 0.18) 0%,
+            rgba(79, 142, 255, 0.06) 50%,
+            transparent 100%);
+    filter: blur(60px);
+    animation: moveOrb1 18s ease-in-out infinite;
+    top: 10%;
+    left: 10%;
+}
+
+.orb2 {
+    position: absolute;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            rgba(162, 89, 255, 0.16) 0%,
+            rgba(162, 89, 255, 0.05) 50%,
+            transparent 100%);
+    filter: blur(60px);
+    animation: moveOrb2 22s ease-in-out infinite;
+    bottom: 15%;
+    right: 10%;
+}
+
+@keyframes moveOrb1 {
+    0% {
+        transform: translate(0px, 0px);
+    }
+
+    25% {
+        transform: translate(35vw, 20vh);
+    }
+
+    50% {
+        transform: translate(55vw, -10vh);
+    }
+
+    75% {
+        transform: translate(20vw, 40vh);
+    }
+
+    100% {
+        transform: translate(0px, 0px);
+    }
+}
+
+@keyframes moveOrb2 {
+    0% {
+        transform: translate(0px, 0px);
+    }
+
+    25% {
+        transform: translate(-30vw, -25vh);
+    }
+
+    50% {
+        transform: translate(-50vw, 15vh);
+    }
+
+    75% {
+        transform: translate(-15vw, -40vh);
+    }
+
+    100% {
+        transform: translate(0px, 0px);
+    }
+}
