@@ -1,4 +1,4 @@
-import React from 'react'
+import {Wave} from '@renderer/components/Welcome'
 import style from './style.module.css'
 import { Outlet } from "react-router-dom";
 import { Bounce, ToastContainer } from "react-toastify";
@@ -20,7 +20,7 @@ function index() {
                 theme="dark"
                 transition={Bounce}
             />
-            <Outlet />
+            <Wave/><Outlet />
         </div >
     )
 }

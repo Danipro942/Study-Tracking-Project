@@ -1,12 +1,12 @@
 import style from './style.module.css'
-import WorkSpace from '../../components/Workspace'
-import Welcome from '@renderer/components/Welcome'
+
+import Layout from '../Layout'
 
 export default function index() {
   return (
     <div className={style.dashboardContainer}>
       {/* <WorkSpace /> */}
-      <Welcome />
+      <Layout />
     </div>
   )
 }

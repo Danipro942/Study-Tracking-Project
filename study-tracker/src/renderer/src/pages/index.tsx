@@ -1,92 +1,76 @@
-import { createHashRouter, RouterProvider, Navigate, Outlet, useNavigate } from "react-router-dom";
+import { createHashRouter, RouterProvider, Navigate } from 'react-router-dom'
 import { jwtDecode } from 'jwt-decode'
 // Import Pages
-import Dashboard from './Dashboard'
+
 import Auth from './Auth'
 import Layout from './Layout'
-import { useContext, useEffect, useState } from "react";
-import Modal from "@renderer/Modal";
+import { useContext, useEffect, useState, useMemo } from 'react'
 
 import Login from '../components/Auth/Login'
-import Signup from "@renderer/components/Auth/Register";
-import { isAuth } from "@renderer/utils/isAuth";
-import { getSession } from "@renderer/utils/SessionStorage";
-import { UserType } from "@renderer/types/user";
-import { UserContext } from "@renderer/Context/userContext";
-
-
-import axios from 'axios'
-
+import Signup from '@renderer/components/Auth/Register'
+import { isAuth } from '@renderer/utils/isAuth'
+import { getSession } from '@renderer/utils/SessionStorage'
+import { UserType } from '@renderer/types/user'
+import { UserContext } from '@renderer/Context/userContext'
 
 const AppLayout = () => {
-    return (
-        <>
-
-            <Layout />
-        </>
-    )
+  return (
+    <>
+      <Layout />
+    </>
+  )
 }
 const AppRouter = () => {
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null)
 
+  const { setUser } = useContext(UserContext)
 
-    const [authenticated, setAuthenticated] = useState<boolean | null>(null)
+  useEffect(() => {
+    checkAuthentication()
+  }, [])
 
-    const { setUser } = useContext(UserContext)
+  const checkAuthentication = async () => {
+    const auth = await isAuth()
+    if (auth) {
+      const session = getSession()
 
-    useEffect(() => {
-        checkAuthentication()
-    }, [])
-
-
-
-
-
-    const checkAuthentication = async () => {
-        const auth = await isAuth()
-        if (auth) {
-            const session = getSession();
-            console.log(session);
-            if (session) {
-                const decodeJWT = jwtDecode<UserType>(session);
-                setUser(decodeJWT)
-                setAuthenticated(true)
-                // turnOnCamera()
-            } else {
-                setAuthenticated(false)
-            }
-
-        } else {
-            setAuthenticated(false)
-
-        }
-
+      if (session) {
+        const decodeJWT = jwtDecode<UserType>(session)
+        setUser(decodeJWT)
+        setAuthenticated(true)
+        // turnOnCamera()
+      } else {
+        setAuthenticated(false)
+      }
+    } else {
+      setAuthenticated(false)
     }
+  }
 
-    if (authenticated === null) {
-        return <div>Loading...</div>
-    }
-    console.log('Authenticated:', authenticated)
+  console.log('Authenticated:', authenticated)
 
-    const router = createHashRouter([
+  const router = useMemo(
+    () =>
+      createHashRouter([
         {
-            path: '/',
-            element: authenticated ? <AppLayout /> : <Navigate to='/auth/login' />
+          path: '/',
+          element: authenticated ? <AppLayout /> : <Navigate to="/auth/login" />
         },
         {
-            path: '/auth',
-            element: <Auth />,
-            children: [
-                { path: '', element: <Navigate to='/auth/login' replace /> },
-                { path: 'login', element: <Login isAuth={checkAuthentication} /> },
-                { path: 'signup', element: <Signup /> }
-            ]
+          path: '/auth',
+          element: <Auth />,
+          children: [
+            { path: '', element: <Navigate to="/auth/login" replace /> },
+            { path: 'login', element: <Login isAuth={checkAuthentication} /> },
+            { path: 'signup', element: <Signup isAuth={checkAuthentication} /> }
+          ]
         }
-    ])
+      ]),
+    [authenticated]
+  )
+  if (authenticated === null) return <div>Loading…</div>
 
-
-    return <RouterProvider router={router} />
+  return <RouterProvider router={router} />
 }
-
-
 
 export default AppRouter

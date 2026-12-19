@@ -1,222 +1,287 @@
 .settings {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+  display: grid;
+  grid-template-columns: 25% minmax(0, 1fr);
+  gap: 5%;
+  min-height: 23rem;
 }
-
-/* ── Avatar ── */
-.avatarSection {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
+.settings nav {
+  border-right: var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-right: 1rem;
 }
-
-.avatarWrapper {
-    position: relative;
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    cursor: pointer;
-    border: 2px solid rgba(162, 89, 255, 0.25);
-    box-shadow:
-        0 0 0 4px rgba(79, 142, 255, 0.08),
-        0 4px 20px rgba(0, 0, 0, 0.4);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    overflow: hidden;
+.settings nav button,
+.settings footer {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem;
+  border-radius: 0.7rem;
+  font-weight: 500;
 }
-
-.avatarWrapper:hover {
-    border-color: rgba(162, 89, 255, 0.6);
-    box-shadow:
-        0 0 0 4px rgba(162, 89, 255, 0.12),
-        0 4px 24px rgba(0, 0, 0, 0.5);
+.settings nav svg {
+  font-size: 1.2rem;
 }
-
-.avatarImg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
+.settings nav button:hover {
+  background: #ffffff0b;
 }
-
-.avatarPlaceholder {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.04);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: color-mix(in srgb, var(--text-color-main) 35%, transparent);
+.settings nav button[aria-pressed='true'] {
+  background: linear-gradient(105deg, #457dff36, #8a56ff26);
+  color: #c4caff;
 }
-
-/* Overlay al hacer hover */
-.avatarOverlay {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.55);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.2rem;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    color: #fff;
-    font-family: 'DM Sans', 'Segoe UI', sans-serif;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    backdrop-filter: blur(2px);
+.settings nav button[aria-pressed='true'] svg {
+  color: #94a5ff;
 }
-
-.avatarWrapper:hover .avatarOverlay {
-    opacity: 1;
+.settings footer {
+  margin-top: auto;
+  border-top: var(--line);
+  border-radius: 0;
+  overflow: hidden;
 }
-
-.fileInput {
-    display: none;
+.settings h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.85rem;
 }
-
-.avatarName {
-    font-family: 'DM Sans', 'Segoe UI', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: color-mix(in srgb, var(--text-color-main) 50%, transparent);
-    margin: 0;
-    letter-spacing: 0.04em;
+.settings h4 {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
 }
-
-/* ── Form ── */
-.form {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+.position {
+  border: none;
+  padding: 0;
+  min-width: 0;
 }
-
-.fieldGroup {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+.position p,
+.tracking small {
+  color: var(--muted);
+  font-size: 0.86rem;
+  display: block;
 }
-
-.fieldGroup label {
-    font-family: 'DM Sans', 'Segoe UI', sans-serif;
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: color-mix(in srgb, var(--accent-purple) 70%, var(--text-color-main));
-}
-
+.position select,
 .inputWrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
+  background: #ffffff08;
+  border: var(--line);
+  width: 100%;
+  padding: 0.64rem 0.9rem;
+  border-radius: 0.65rem;
 }
-
-.inputIcon {
-    position: absolute;
-    left: 10px;
-    color: color-mix(in srgb, var(--accent-blue) 50%, transparent);
-    font-size: 0.95rem;
-    pointer-events: none;
-    transition: color 0.2s ease;
+.position select {
+  margin-bottom: 1.55rem;
 }
-
-.inputWrapper:focus-within .inputIcon {
-    color: var(--accent-blue);
+.monitors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin: 1rem 0;
 }
-
-.fieldGroup input {
-    width: 100%;
-    padding: 9px 36px 9px 34px;
-    background: rgba(79, 142, 255, 0.04);
-    border: 1px solid rgba(162, 89, 255, 0.12);
-    border-radius: 10px;
-    color: var(--text-color-main);
-    font-family: 'DM Sans', 'Segoe UI', sans-serif;
-    font-size: 0.875rem;
-    outline: none;
-    box-sizing: border-box;
-    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+.monitors button {
+  border: var(--line);
+  background: #ffffff03;
+  padding: 1.55rem 0.25rem 0.7rem;
+  position: relative;
+  border-radius: 1rem;
+  text-transform: capitalize;
+  font-weight: 500;
 }
-
-.fieldGroup input::placeholder {
-    color: #ffffff68
+.monitors button:hover {
+  background: #ffffff0c;
 }
-
-.fieldGroup input:focus {
-    background: rgba(79, 142, 255, 0.07);
-    border-color: rgba(79, 142, 255, 0.4);
-    box-shadow:
-        0 0 0 3px rgba(79, 142, 255, 0.08),
-        0 0 16px rgba(79, 142, 255, 0.06);
+.monitors button[aria-pressed='true'] {
+  background: linear-gradient(140deg, #343b54, #20202a);
 }
-
-/* Botón ojo */
-.eyeBtn {
-    position: absolute;
-    right: 10px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: color-mix(in srgb, var(--text-color-main) 35%, transparent);
-    display: flex;
-    align-items: center;
-    font-size: 0.95rem;
-    padding: 0;
-    transition: color 0.2s ease;
+.monitors svg {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  padding: 0.19rem;
+  background: var(--accent-gradient);
+  border-radius: 50%;
+  font-size: 1.35rem;
 }
-
-.eyeBtn:hover {
-    color: var(--text-color-main);
+.monitors i {
+  display: block;
+  margin: 0 auto 1.6rem;
+  width: 58%;
+  aspect-ratio: 1.48;
+  background: linear-gradient(147deg, #292930, #07070a 63%);
+  border: 2px solid #aaaab1;
+  border-bottom: 5px solid #83838c;
+  box-shadow: 0 8px 14px #0007;
+  border-radius: 5px;
+  position: relative;
 }
-
-/* ── Save button ── */
+.monitors i:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 29%;
+  width: 42%;
+  height: 40%;
+  background: linear-gradient(#ccc, #50505a, #ccc);
+  clip-path: polygon(30% 0, 70% 0, 78% 80%, 100% 90%, 100% 100%, 0 100%, 0 90%, 22% 80%);
+}
+.monitors button:first-child i {
+  transform: perspective(8rem) rotateY(32deg);
+}
+.monitors button:last-child i {
+  transform: perspective(8rem) rotateY(-32deg);
+}
+.tracking {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: var(--line);
+  padding-top: 1.25rem;
+  margin-top: 1.4rem;
+  cursor: pointer;
+}
+.tracking span {
+  font-weight: 600;
+}
+.tracking input {
+  appearance: none;
+  background: #45464d;
+  border-radius: 30px;
+  flex: 0 0 46px;
+  padding: 3px;
+  cursor: pointer;
+}
+.tracking input:before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+.tracking input:checked {
+  background: var(--accent-gradient);
+}
+.tracking input:checked:before {
+  transform: translateX(20px);
+}
+.form {
+  display: grid;
+  gap: 1rem;
+}
+.fieldGroup label {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.inputWrapper input {
+  width: 100%;
+  min-width: 0;
+}
 .saveBtn {
-    width: 100%;
-    padding: 0.75rem;
-    margin-top: 0.25rem;
-    font-family: 'DM Sans', 'Segoe UI', sans-serif;
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border-radius: 10px;
-    cursor: pointer;
-    border: none;
-    background: var(--accent-gradient);
-    color: #fff;
-    transition: all 0.2s ease;
-    box-shadow:
-        0 4px 20px rgba(79, 142, 255, 0.25),
-        0 4px 20px rgba(162, 89, 255, 0.15);
-    position: relative;
-    overflow: hidden;
+  background: var(--accent-gradient);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  font-weight: 600;
+}
+.avatarSection {
+  text-align: center;
+  margin: 1rem;
+}
+.avatarWrapper {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #212127;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 0.6rem;
+  cursor: pointer;
+}
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatarOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #000a;
+  opacity: 0;
+}
+.avatarOverlay:hover {
+  opacity: 1;
+}
+.fileInput {
+  display: none;
+}
+.focusOptions {
+  border: 0;
+  margin: 1.35rem 0;
+  padding: 0;
+}
+.focusOptions:disabled {
+  opacity: 0.48;
+}
+.focusOptions > div {
+  display: flex;
+  gap: 0.55rem;
+  margin: 0.6rem 0 1.35rem;
+}
+.focusOptions button {
+  flex: 1;
+  padding: 0.8rem 0.25rem;
+  border: var(--line);
+  border-radius: 0.75rem;
+  background: #ffffff05;
+  font-weight: 500;
+  font-size: 0.94rem;
+}
+.focusOptions button::first-letter {
+  text-transform: uppercase;
+}
+.focusOptions button:hover {
+  background: #ffffff0d;
+}
+.focusOptions button[aria-pressed='true'] {
+  color: #d3d8ff;
+  background: linear-gradient(115deg, #457dff36, #8a56ff26);
+  border-color: #818dff66;
+}
+.focusOptions small {
+  display: block;
+  color: #babaca;
+  margin-top: 0.25rem;
+}
+.tracking span {
+  padding-right: 1rem;
 }
 
-.saveBtn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0);
-    transition: background 0.2s ease;
+.updates {
+  padding: 1.25rem;
+  border: var(--line);
+  border-radius: 1rem;
+  background: #ffffff04;
 }
-
-.saveBtn:hover::before {
-    background: rgba(255, 255, 255, 0.08);
+.updates p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 1.2rem;
 }
-
-.saveBtn:hover {
-    transform: translateY(-1px);
-    box-shadow:
-        0 6px 28px rgba(79, 142, 255, 0.35),
-        0 6px 28px rgba(162, 89, 255, 0.2);
+.updates button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline: 1rem;
 }
-
-.saveBtn:active {
-    transform: scale(0.98);
+.updates button:disabled {
+  opacity: 0.7;
+  cursor: progress;
 }

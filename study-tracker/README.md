@@ -1,6 +1,6 @@
 # Run Study Tracker on macOS
 
-[Project overview](../README.md) · [Development log](../CHANGELOG.md)
+[Project overview](../README.md) · [Development log](../CHANGELOG.md) · [Release guide](RELEASING.md)
 
 This guide runs the desktop app from source. The published code uses macOS AVFoundation and starts Python from a specific virtual environment. Windows and Linux are unverified, even though the package lists build scripts for them.
 

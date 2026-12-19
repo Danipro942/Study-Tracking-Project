@@ -1,3 +1,4 @@
+import { setupUpdates } from './updates'
 import { app, shell, BrowserWindow, ipcMain, Notification } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -42,6 +43,10 @@ function createWindow(): void {
   // visible in dev mode (a packaged .app instead gets its icon from
   // build/icon.icns, baked in at build time).
   const mainWindow = new BrowserWindow({
+    backgroundColor: '#050506',
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
+    minWidth: 760,
+    minHeight: 560,
     width: 1920,
     height: 1080,
     show: false,
@@ -171,7 +176,7 @@ app.whenReady().then(() => {
     }
   })
 
-  ipcMain.handle('notify-module-complete', (e, moduleTitle: string) => {
+  ipcMain.handle('notify-module-complete', (_e, moduleTitle: string) => {
     const notification = new Notification({
       title: 'Module Complete! 🎉',
       body: `You've Done  ${moduleTitle}! Want to move to the next module?:`,
@@ -181,7 +186,7 @@ app.whenReady().then(() => {
       ]
     })
     return new Promise((resolve) => {
-      notification.on('action', (event, index) => {
+      notification.on('action', (_event, index) => {
         resolve(index === 0 ? 'advance' : 'stay')
       })
       notification.on('click', () => resolve('stay')) // If the user clicks the notification body, treat it as "stay"
@@ -192,6 +197,7 @@ app.whenReady().then(() => {
 
 
   createWindow()
+  setupUpdates()
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the

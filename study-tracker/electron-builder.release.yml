@@ -1,0 +1,10 @@
+extends: ./electron-builder.yml
+directories:
+  output: dist/release/${version}
+forceCodeSigning: true
+extraMetadata:
+  signedUpdates: true
+mac:
+  notarize: true
+dmg:
+  sign: true

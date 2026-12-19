@@ -1,0 +1,38 @@
+dialog {
+  padding: 0;
+  margin: auto;
+  border: var(--line);
+  border-radius: 1.4rem;
+  background: linear-gradient(145deg, #151519, #0c0c10);
+  width: min(94vw, 32rem);
+  max-height: 90dvh;
+  box-shadow: 0 36px 100px #000b;
+  color: inherit;
+}
+dialog::backdrop {
+  backdrop-filter: blur(9px);
+  background: #0008;
+}
+dialog article {
+  padding: 1.7rem;
+}
+dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: var(--line);
+  padding-bottom: 1rem;
+  margin-bottom: 1.4rem;
+}
+dialog header button {
+  padding: 0.4rem 0.55rem;
+  border: var(--line);
+  background: #ffffff08;
+  border-radius: 0.55rem;
+}
+dialog.preferences {
+  width: min(92vw, 56rem);
+}
+.preferences article {
+  padding: 1.75rem 2.3rem;
+}

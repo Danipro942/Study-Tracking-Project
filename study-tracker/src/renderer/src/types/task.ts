@@ -12,6 +12,8 @@ export type Module = {
 }
 
 export type Task = {
+    icon?: string
+    color?: string
     title: string
     description: string
     timer: number

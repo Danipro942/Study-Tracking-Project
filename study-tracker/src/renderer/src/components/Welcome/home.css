@@ -1,0 +1,136 @@
+.home {
+  height: 100%;
+  min-height: 480px;
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  padding: 0 6% 4vh;
+  isolation: isolate;
+}
+.wave {
+  position: absolute;
+  width: 100%;
+  height: 17%;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.home .wave {
+  bottom: max(17%, 7rem);
+}
+.greeting {
+  align-self: center;
+  text-align: center;
+  padding-bottom: 6vh;
+  max-width: 100%;
+  min-width: 0;
+}
+.greeting img {
+  width: calc(var(--ui-scale) * min(54vw, 76vh, 820px));
+  max-width: 100%;
+  animation: breathe 7s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.greeting h1 {
+  font-size: calc(var(--ui-scale) * clamp(30px, 3.55vw, 78px));
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+  overflow-wrap: anywhere;
+  margin: 1vh 0;
+}
+.greeting h1 span {
+  background: linear-gradient(115deg, #d8c7ff, #a369ff);
+  background-clip: text;
+  color: transparent;
+}
+.greeting p {
+  color: var(--muted);
+  font-size: 1.22rem;
+  margin-bottom: 4vh;
+}
+.greeting button {
+  font-size: 1.22rem;
+  min-width: 13em;
+  padding: 0.8em 2em;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: var(--line);
+  border-radius: 1.5rem;
+  width: calc(var(--ui-scale) * min(100%, 1320px));
+  background: #0c0c10e6;
+  padding: 1.25rem 0;
+  box-shadow: var(--shadow);
+}
+.summary > * {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 0 12%;
+  text-align: left;
+}
+.summary > div {
+  border-left: var(--line);
+}
+.summary > * > svg {
+  font-size: 2rem;
+  color: #c0c1cc;
+}
+.summary span {
+  min-width: 0;
+  white-space: nowrap;
+}
+.summary strong,
+.summary small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1.03rem;
+  font-weight: 600;
+}
+.summary small {
+  color: var(--muted);
+  font-size: 0.93rem;
+  font-weight: 400;
+}
+.summary i {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  flex: none;
+  border-radius: 50%;
+}
+.summary b {
+  display: grid;
+  place-items: center;
+  background: #101015;
+  border-radius: 50%;
+  width: 80%;
+  height: 80%;
+  font-size: 0.84rem;
+  font-style: normal;
+  font-weight: 600;
+}
+@media (max-width: 1050px) {
+  .summary > * {
+    padding: 0 6%;
+    gap: 0.55rem;
+  }
+  .summary i {
+    width: 3rem;
+    height: 3rem;
+  }
+  .summary > * > svg {
+    font-size: 1.4rem;
+  }
+}

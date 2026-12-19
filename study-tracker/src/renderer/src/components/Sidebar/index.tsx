@@ -1,261 +1,156 @@
-import style from './style.module.css'
-import { FiSearch } from 'react-icons/fi'
-import { FaRegEdit } from "react-icons/fa";
-import { TiPinOutline } from "react-icons/ti";
-import { VscSparkleFilled } from "react-icons/vsc";
-import { IoSettingsOutline } from "react-icons/io5";
-import { IoMdLogOut } from "react-icons/io";
-import { useContext, useEffect, useState } from 'react';
-import { TaskContext } from '@renderer/Context/taskContext';
-import apiClient from '@renderer/api/apiClient';
-import { Task, TaskType } from '@renderer/types/task';
-import { ta } from 'zod/v4/locales';
-import { toast } from 'react-toastify';
-import { UserContext } from '@renderer/Context/userContext';
-import Modal from '@renderer/Modal';
-import Settings from '@renderer/Modal/Setting';
-import { set } from 'zod';
-import { setSession } from '@renderer/utils/SessionStorage';
-import { useNavigate } from 'react-router-dom';
-
-import ContextMenuComponent from './ContextMenuComponent'
-import { spawn } from 'child_process';
-import axios from 'axios';
+import { useState, useRef, useContext, useEffect } from 'react'
+import {
+  FiSearch,
+  FiHome,
+  FiLayers,
+  FiEdit,
+  FiSettings,
+  FiLogOut,
+  FiPlus,
+  FiMoreHorizontal,
+  FiUser,
+  FiTrash2
+} from 'react-icons/fi'
+import { TiPinOutline } from 'react-icons/ti'
+import { TaskContext } from '@renderer/Context/taskContext'
+import { UserContext } from '@renderer/Context/userContext'
+import { Task } from '@renderer/types/task'
+import { SubjectIcon } from '../Subjects'
+import './sidebar.css'
 
 type Props = {
-    setOpen: (open: boolean) => void
-    ModalContent: (content: string) => void
+  open: (t: Task) => void
+  edit: (t?: Task) => void
+  home: (logout?: boolean) => void
+  pin: (t: Task) => void
+  remove: (t: Task) => void
+  setPanel: (name: string) => void
 }
-
-type Menu = {
-    isVisible: boolean; x: number; y: number; activateTaskId
-}
-export default function Sidebar({ setOpen, ModalContent }: Props) {
-
-
-    const { setSelectedTask, setTaskInfo, taskInfo, setTaskList, TaskList } = useContext(TaskContext)
-
-    // Context Menu State
-    const [contextMenu, setContextMenu] = useState<Menu>({
-        isVisible: false,
-        x: 0,
-        y: 0,
-        activateTaskId: null
+export default function Sidebar({ open, edit, home, pin, remove, setPanel }: Props) {
+  const { TaskList, selectedTask, taskInfo } = useContext(TaskContext)
+  const { user } = useContext(UserContext)
+  const [search, setSearch] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  const [menu, setMenu] = useState<{ task: Task; x: number; y: number }>()
+  useEffect(() => {
+    const dismiss = () => setMenu(undefined)
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismiss()
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k' && !document.querySelector('dialog[open]')) {
+        e.preventDefault()
+        input.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', key)
+    window.addEventListener('click', dismiss)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('click', dismiss)
+    }
+  }, [])
+  function options(e: React.MouseEvent, task: Task) {
+    e.preventDefault()
+    e.stopPropagation()
+    setMenu({
+      task,
+      x: Math.min(e.clientX, innerWidth - 200),
+      y: Math.min(e.clientY, innerHeight - 156)
     })
-
-    useEffect(() => {
-        const closeMenu = () => {
-            setContextMenu((prev) => ({ ...prev, isVisible: false }))
-        };
-        window.addEventListener('click', closeMenu)
-        return () => window.removeEventListener('click', closeMenu)
-    }, [])
-
-    const handleRightClick = (e: React.MouseEvent, task: Task) => {
-        e.preventDefault(); // Prevent the default Electron/browser context menu
-        setContextMenu({
-            isVisible: true,
-            x: e.pageX,
-            y: e.pageY,
-            activateTaskId: task
-        })
-    }
-
-    const { user } = useContext(UserContext)
-    // const [TaskList, setTasksList] = useState<Task[]>([])
-    // Search for task
-    const [searchTerm, setSearchTerm] = useState<string>('')
-
-    const navigate = useNavigate();
-
-
-    useEffect(() => {
-        const fetchTasks = async () => {
-            try {
-                const response = await apiClient.get('/task/tasks')
-                setTaskList(response.data.tasks)
-            } catch (error) {
-                console.error(error)
-            }
-        }
-
-        fetchTasks()
-    }, [])
-
-
-
-    const savingProcessTime = async (task) => {
-        if (taskInfo._id) {
-            try {
-                await apiClient.put(`/task/task/${taskInfo._id}`, {
-                    ...taskInfo,
-                    timer: taskInfo.timer
-                });
-                const response = await apiClient.get(`/task/task/${task._id}`)
-                setTaskInfo(response.data.task)
-            } catch (error) {
-                console.log(error)
-                toast.error(`Error saving task time`)
-            }
-        } else {
-            const response = await apiClient.get(`/task/task/${task._id}`)
-            setTaskInfo(response.data.task)
-        }
-    }
-
-    const createNewTask = async () => {
-        try {
-            const response = await apiClient.post('/task/create')
-            setTaskList([...TaskList, response.data.task])
-        } catch (error) {
-            console.log(error)
-            toast.error(`Error creating new task`)
-        }
-    }
-
-    const deleteTask = async (a) => {
-        const task = a.activateTaskId
-        const confirmDeletion = confirm('Are you sure you want to delete this task?')
-        if (confirmDeletion) {
-            try {
-                await apiClient.delete(`/task/task/${task._id}`)
-                const newList = TaskList.filter((e) => e._id != task._id)
-                console.log(newList)
-                setTaskList(newList)
-            } catch (error) {
-                console.log('something went wrong: ', error)
-            }
-        }
-    }
-
-    const filteredTask = TaskList.filter((task) =>
-        task.title.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    console.log(filteredTask)
-
-    const logout = () => {
-        turnOffCamera()
-        setSession('')
-        navigate('/auth/login')
-        setTaskList([])
-        setTaskInfo({ title: 'Click this to change the Title 📚', description: 'Click this to change the Description 📚', timer: 0, _id: '', userId: '', createdAt: '', updatedAt: '', pinTask: false })
-
-    }
-
-
-    const updatePinTask = async (e) => {
-
-        const targetTask = e.activateTaskId
-
-        const newPinState = !targetTask.pinTask
-
-
-        const updatedTask = { ...targetTask, pinTask: newPinState } // Create a new object with the updated field
-
-        console.log(updatedTask, 'sdasd')
-        const newList = TaskList.map((task: any) => task._id === targetTask._id ? updatedTask : task) // Update the TaskList with the new task info
-        setTaskList(newList) // Update the context with the new TaskList
-
-
-        try {
-            await apiClient.put(`/task/task/${targetTask._id}`, updatedTask)
-
-        } catch (error) {
-            console.log('SOmething went wrong', error)
-        }
-
-    }
-
-
-    const turnOffCamera = async () => {
-        try {
-            await axios.post(`${import.meta.env.VITE_PYTHON_BACKEND_URL}/stop_camera`)
-            console.log('Camera started sucessfully')
-        } catch (error) {
-            console.log('Failed to start camera ', error)
-        }
-    }
-
-    return (
-
-
-
-
-        <div className={style.sidebarContainer}>
-
-            <div className={style.ContentSidebar}>
-                <form action="" className={style.searchForm}>
-                    <div className={style.searchInputWrapper}>
-                        <FiSearch className={style.searchIconInside} aria-hidden="true" />
-                        <input type="text" placeholder='Search...' onChange={(e) => setSearchTerm(e.target.value)} />
-                    </div>
-                </form>
-                <div className={style.ListOptionsContainer}>
-                    <div className={style.sidebarOptions} >
-                        <div className={style.listOptions} onClick={() => createNewTask()}>
-                            <i><FaRegEdit /></i>
-                            <span>New Subject</span>
-                        </div>
-                        <div className={style.listOptions}>
-                            <i><VscSparkleFilled /></i>
-                            <span>All Classes</span>
-                        </div>
-                    </div>
-
-                    <div className={style.ItemList}>
-                        <p className={style.sectionLabel}>Subjects</p>
-
-                        {TaskList.length < 1 ? <span className={style.noTask}>There's no subject to study yet!</span> : ''}
-
-                        {[...filteredTask]
-                            .sort((a, b) => {
-                                if (a.pinTask && !b.pinTask) return -1;
-                                if (!a.pinTask && b.pinTask) return 1;
-                                return 0;
-                            }).map((task) => {
-                                const isSelected = taskInfo._id && task._id === taskInfo._id
-                                return (
-                                    (
-                                        <div key={task._id} onContextMenu={(e) => handleRightClick(e, task)} className={`${style.itemClasses} ${isSelected ? style.selected : ''}`} onClick={() => { savingProcessTime(task); setSelectedTask(true); }}>
-                                            <span>{task.title}</span>
-                                            {task.pinTask ? <i><TiPinOutline /></i> : ''}
-
-                                        </div>
-                                    )
-                                )
-                            })}
-
-
-
-                        {contextMenu.isVisible && (
-                            <ContextMenuComponent contextMenu={contextMenu} deleteTask={deleteTask} updatePinTask={updatePinTask} />
-                        )}
-
-
-                    </div>
-
-                    <div className={style.OptionsProfile}>
-                        <div className={style.ProfileInfo}>
-                            <div className={style.ImageProfile}>
-                                <img src={user?.profilePicture} alt="Profile" />
-                            </div>
-                            <div className={style.ProfileName}>
-                                <span>{user?.username}</span>
-                            </div>
-                        </div>
-
-                        <div className={style.ProfileActions}>
-                            <div className={style.listActionOptions} onClick={() => { ModalContent('settings'); setOpen(true) }}>
-                                <IoSettingsOutline />
-                            </div>
-                            <div className={style.listActionOptions} onClick={() => logout()}>
-                                <IoMdLogOut />
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
+  }
+  const tasks = TaskList.filter((t) => t.title.toLowerCase().includes(search.toLowerCase())).sort(
+    (a, b) => Number(!!b.pinTask) - Number(!!a.pinTask)
+  )
+  return (
+    <aside className="rail">
+      <button className="brand" onClick={() => home()}>
+        <i className="mark" />
+        Study Tracker
+      </button>
+      <label className="finder">
+        <FiSearch />
+        <input
+          type="search"
+          placeholder="Search"
+          ref={input}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && tasks.length) open(tasks[0])
+          }}
+        />
+        {!search && <kbd>⌘ K</kbd>}
+      </label>
+      <nav>
+        <button aria-current={!selectedTask} onClick={() => home()}>
+          <FiHome />
+          Home
+        </button>
+        <button onClick={() => setPanel('All Classes')}>
+          <FiLayers />
+          All Classes
+        </button>
+        <button onClick={() => edit()}>
+          <FiEdit />
+          New Subject
+        </button>
+      </nav>
+      <div className="railCaption">
+        Subjects
+        <button aria-label="Add subject" onClick={() => edit()}>
+          <FiPlus />
+        </button>
+      </div>
+      <section>
+        {tasks.map((t) => {
+          const active = selectedTask && taskInfo._id === t._id
+          return (
+            <div
+              key={t._id}
+              className="subjectRow"
+              aria-current={active}
+              onContextMenu={(e) => options(e, t)}
+            >
+              <button title={t.title} onClick={() => open(t)}>
+                <SubjectIcon task={t} active={active} />
+                <span>{t.title}</span>
+                {t.pinTask && <TiPinOutline />}
+              </button>
+              <button aria-label={'Options for ' + t.title} onClick={(e) => options(e, t)}>
+                <FiMoreHorizontal />
+              </button>
             </div>
-        </div >
-    )
+          )
+        })}
+        {!tasks.length && <small>{search ? 'No matches' : 'Add your first subject above.'}</small>}
+      </section>
+      <footer>
+        <button title="Settings" onClick={() => setPanel('Settings')}>
+          {user?.profilePicture ? <img src={user.profilePicture} alt="" /> : <FiUser />}
+          <span>{user?.username}</span>
+        </button>
+        <button aria-label="Settings" onClick={() => setPanel('Settings')}>
+          <FiSettings />
+        </button>
+        <button aria-label="Sign out" onClick={() => home(true)}>
+          <FiLogOut />
+        </button>
+      </footer>
+      {menu && (
+        <div className="taskMenu" style={{ left: menu.x, top: menu.y }}>
+          <button onClick={() => edit(menu.task)}>
+            <FiEdit />
+            Edit subject
+          </button>
+          <button onClick={() => pin(menu.task)}>
+            <TiPinOutline />
+            {menu.task.pinTask ? 'Unpin' : 'Pin'}
+          </button>
+          <button onClick={() => remove(menu.task)}>
+            <FiTrash2 />
+            Delete
+          </button>
+        </div>
+      )}
+    </aside>
+  )
 }

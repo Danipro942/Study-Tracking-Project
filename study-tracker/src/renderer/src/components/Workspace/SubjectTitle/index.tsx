@@ -1,7 +1,6 @@
 import apiClient from '@renderer/api/apiClient'
 import { TaskContext } from '@renderer/Context/taskContext'
-import React, { useContext, useState } from 'react'
-import { RiH2 } from 'react-icons/ri'
+import { useContext } from 'react'
 import { toast } from 'react-toastify'
 
 export default function index() {

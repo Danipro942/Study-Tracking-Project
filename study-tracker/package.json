@@ -1,10 +1,10 @@
 {
   "name": "study-tracker",
-  "version": "1.0.0",
-  "description": "An Electron application with React and TypeScript",
+  "version": "1.0.1",
+  "description": "A desktop study timer with on-device camera presence detection.",
   "main": "./out/main/index.js",
-  "author": "example.com",
-  "homepage": "https://electron-vite.org",
+  "author": "Danipro942",
+  "homepage": "https://github.com/Danipro942/Study-Tracking-Project",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
@@ -14,12 +14,14 @@
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
-    "build:backend": "venv/bin/pyinstaller --onedir --noconfirm --name study-tracker-backend --distpath pyinstaller_dist --workpath pyinstaller_build --add-data \"src/main/backend/face_landmarker.task:.\" --collect-all mediapipe --collect-all cv2 src/main/backend/main.py",
+    "build:backend": "venv/bin/python -m PyInstaller --noconfirm --distpath pyinstaller_dist --workpath pyinstaller_build study-tracker-backend.spec",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build:backend && npm run build && electron-builder --dir",
     "build:win": "npm run build:backend && npm run build && electron-builder --win",
-    "build:mac": "npm run build:backend && electron-vite build && electron-builder --mac",
-    "build:linux": "npm run build:backend && electron-vite build && electron-builder --linux"
+    "build:mac": "npm run build:backend && npm run build && npm run package:mac",
+    "build:linux": "npm run build:backend && electron-vite build && electron-builder --linux",
+    "package:mac": "electron-builder --mac --arm64 --publish never",
+    "release:mac": "bash scripts/release-mac.sh"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",

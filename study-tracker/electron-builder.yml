@@ -1,8 +1,11 @@
-appId: com.electron.app
-productName: study-tracker
+appId: com.danipro942.studytracker
+productName: Study Tracker
 directories:
   buildResources: build
+  output: dist/local
 files:
+  - 'out/**/*'
+  - 'resources/**/*'
   - '!**/.vscode/*'
   - '!src/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
@@ -33,6 +36,9 @@ nsis:
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
 mac:
+  target: [dmg, zip]
+  hardenedRuntime: true
+  artifactName: Study-Tracker-${version}-${arch}.${ext}
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     - NSCameraUsageDescription: Application requests access to the device's camera.
@@ -41,7 +47,7 @@ mac:
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
   notarize: false
 dmg:
-  artifactName: ${name}-${version}.${ext}
+  artifactName: Study-Tracker-${arch}.${ext}
 linux:
   target:
     - AppImage
@@ -53,7 +59,7 @@ appImage:
   artifactName: ${name}-${version}.${ext}
 npmRebuild: false
 publish:
-  provider: generic
-  url: https://example.com/auto-updates
-electronDownload:
-  mirror: https://npmmirror.com/mirrors/electron/
+  provider: github
+  owner: Danipro942
+  repo: Study-Tracking-Project
+  releaseType: draft

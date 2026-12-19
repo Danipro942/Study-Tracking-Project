@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 type Props = {
 }
@@ -23,7 +23,7 @@ const Camera = ({ }: Props) => {
             setRetryCount((prevCount) => prevCount + 1);
         }, 1000);
     };
-    console.log('Retry count:', retryCount);
+
 
     return (
         <div style={{ width: '100%', height: '100%', position: 'relative', backgroundColor: '#1e1e1e' }}>

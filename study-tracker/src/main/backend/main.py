@@ -4,8 +4,11 @@ from flask_cors import CORS
 import sys
 import threading
 import os
+import hashlib
 import time
-import AVFoundation
+from focus import LEVELS
+if sys.platform == "darwin":
+    import AVFoundation
 
 
 # --- Flask Imports ---
@@ -13,11 +16,7 @@ from flask import Flask, Response, jsonify, request
 import logging
 
 
-# --- MediaPipe Imports ---
-import mediapipe as mp 
-from mediapipe.framework.formats import landmark_pb2 
-from mediapipe.tasks import python
-from mediapipe.tasks.python import vision
+from presence import POSITIONS, Presence
 
 app = Flask(__name__)
 # Mute Flask's default logging to keep the console clean
@@ -35,30 +34,7 @@ if not os.path.exists(model_path):
     sys.exit(1)
 
 
-#Configure the modern Face Landmarker
-base_options = python.BaseOptions(model_asset_path=model_path)
-options = vision.FaceLandmarkerOptions(
-    base_options=base_options,
-    output_face_blendshapes=True,
-    output_facial_transformation_matrixes=True,
-    num_faces=1
-)
-detector = vision.FaceLandmarker.create_from_options(options)
-
-
-mp_drawing = mp.solutions.drawing_utils # Opening the tool package
-# We use a thin green line for the mesh drawing
-
-drawing_spec = mp_drawing.DrawingSpec(thickness=1, circle_radius=1, color=(0,255,0))
-drawing_spec_iris = mp_drawing.DrawingSpec(color=(255, 0, 0), thickness=1)
-
-# Which physical camera index to open. There's no reliable, dependency-free
-# way in OpenCV to say "always pick the built-in webcam" — the OS can
-# reorder indices depending on what's connected (a USB webcam, a virtual
-# camera from Zoom/OBS, or on macOS an iPhone via Continuity Camera). If the
-# wrong device gets picked, set CAMERA_INDEX in the environment (see the
-# startup scan below for which index maps to which resolution) instead of
-# editing this file.
+# Fallback for older configurations without a stable device identifier.
 CAMERA_INDEX = int(os.environ.get('CAMERA_INDEX', 0))
 
 # Remembers the user's camera choice across restarts, so the app doesn't
@@ -69,34 +45,96 @@ CONFIG_DIR = os.path.join(os.path.expanduser('~'), '.study-tracker')
 CONFIG_PATH = os.path.join(CONFIG_DIR, 'camera_config.json')
 
 
-def load_saved_camera_index():
+def load_config():
     try:
         with open(CONFIG_PATH) as f:
-            return json.load(f).get('camera_index')
-    except Exception:
-        return None
+            config = json.load(f)
+            return config if isinstance(config, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
-def save_camera_index(index):
-    try:
-        os.makedirs(CONFIG_DIR, exist_ok=True)
-        with open(CONFIG_PATH, 'w') as f:
-            json.dump({'camera_index': index}, f)
-    except Exception as e:
-        print(f'Could not save camera preference: {e}')
+def save_config(**changes):
+    updated = {**config, **changes}
+    os.makedirs(CONFIG_DIR, exist_ok=True)
+    with open(CONFIG_PATH + '.tmp', 'w') as f:
+        json.dump(updated, f)
+    os.replace(CONFIG_PATH + '.tmp', CONFIG_PATH)
+    config.update(changes)
 
 
-_saved_camera_index = load_saved_camera_index()
-# The camera index actually in use right now. Starts from whatever was saved
-# last time (if any), else CAMERA_INDEX. The user can change it at runtime
-# via POST /select_camera (the frontend's camera picker dropdown) — this is
-# what start_camera() opens from then on.
-current_camera_index = _saved_camera_index if _saved_camera_index is not None else CAMERA_INDEX
-
-current_student_status = 0
+config = load_config()
+current_camera_index = config.get('camera_index', CAMERA_INDEX)
+current_camera_id = config.get('camera_id')
+position = config.get('position')
+presence = Presence(model_path, position if position in POSITIONS else 'front')
 camera = None
-camera_lock = threading.Lock() # 🔒 NUEVO: EL CANDADO DE SEGURIDAD
-last_time_seen = time.time() # Initialize the last seen time to the current time
+camera_lock = threading.Lock()
+
+
+def focus_settings():
+    return dict(enabled=config.get('focus_enabled', True),
+                sensitivity=config.get('focus_sensitivity', 'medium'),
+                mode=config.get('focus_mode', 'ask'))
+
+
+def configure_focus():
+    settings = focus_settings()
+    presence.sensitivity = settings['sensitivity'] if settings['enabled'] else None
+    presence.motion.reset()
+
+
+configure_focus()
+
+
+@app.route('/focus', methods=['GET', 'POST'])
+def focus():
+    with camera_lock:
+        if request.method == 'POST':
+            data = request.get_json(silent=True)
+            if (not isinstance(data, dict) or not isinstance(data.get('enabled'), bool)
+                    or not isinstance(data.get('sensitivity'), str)
+                    or data['sensitivity'] not in LEVELS or data.get('mode') not in ('ask', 'pause')):
+                return jsonify(message='Invalid focus settings'), 400
+            try:
+                save_config(focus_enabled=data['enabled'], focus_sensitivity=data['sensitivity'],
+                            focus_mode=data['mode'])
+            except OSError:
+                return jsonify(message='Could not save focus settings'), 500
+            configure_focus()
+        return jsonify(focus_settings())
+
+
+@app.post('/focus/reset')
+def reset_focus():
+    with camera_lock:
+        presence.motion.reset()
+        return jsonify(ok=True)
+
+
+@app.route('/camera_position', methods=['GET', 'POST'])
+def camera_position():
+    with camera_lock:
+        if request.method == 'POST':
+            data = request.get_json(silent=True)
+            if not isinstance(data, dict) or not data.keys() & {'position', 'showTracking'}:
+                return jsonify(message='Missing camera setting'), 400
+            position = data.get('position', presence.position)
+            show = data.get('showTracking', config.get('show_tracking', True))
+            if position not in POSITIONS or not isinstance(show, bool):
+                return jsonify(message='Invalid camera setting'), 400
+            previous = presence.position
+            if previous != position:
+                presence.configure(position)
+            try:
+                save_config(position=position, show_tracking=show)
+            except OSError:
+                if previous != position:
+                    presence.configure(previous)
+                return jsonify(message='Could not save camera settings'), 500
+        return jsonify(position=presence.position, showTracking=config.get('show_tracking', True))
+
+
 MAX_CAMERA_INDEX_TO_PROBE = 5
 
 def list_available_cameras():
@@ -104,15 +142,20 @@ def list_available_cameras():
     without opening/activating any of them (unlike cv2.VideoCapture, which
     for Continuity Camera actually wakes up the iPhone's camera just to
     check whether it exists)."""
-    devices = AVFoundation.AVCaptureDevice.devicesWithMediaType_(AVFoundation.AVMediaTypeVideo)
-    available_cameras = []
-    for i, device in enumerate(devices):
-        available_cameras.append({
-            'index': i,
-            'name': str(device.localizedName()),
-            'uniqueID': str(device.uniqueID())
-        })
-    return available_cameras
+    # Match OpenCV cap_avfoundation_mac.mm: combine both lists BEFORE sorting.
+    devices = [device for media in (AVFoundation.AVMediaTypeVideo, AVFoundation.AVMediaTypeMuxed)
+               for device in AVFoundation.AVCaptureDevice.devicesWithMediaType_(media)]
+    devices.sort(key=lambda device: str(device.uniqueID()))
+    return [{'index': i, 'label': str(device.localizedName()),
+             'id': hashlib.sha256(str(device.uniqueID()).encode()).hexdigest()}
+            for i, device in enumerate(devices)]
+
+
+def resolve_camera(devices, device_id, index):
+    if device_id:
+        return next((d for d in devices if d['id'] == device_id), None)
+    return next((d for d in devices if d['index'] == index), None)
+
 
 def scan_available_cameras(max_index=MAX_CAMERA_INDEX_TO_PROBE):
     """Best-effort diagnostic: prints which camera indices actually open and
@@ -122,7 +165,7 @@ def scan_available_cameras(max_index=MAX_CAMERA_INDEX_TO_PROBE):
     print("--- 🔍 SCANNING FOR AVAILABLE CAMERAS ---")
     if sys.platform == 'darwin':
         for cam in list_available_cameras():
-            print(f"  [{cam['index']}] {cam['name']} (uniqueID={cam['uniqueID']})")
+            print(f"  [{cam['index']}] {cam['label']}")
         print("--- 🔍 SCAN COMPLETE ---")
     else:
         for index in range(max_index):
@@ -141,9 +184,6 @@ def scan_available_cameras(max_index=MAX_CAMERA_INDEX_TO_PROBE):
 
 
 def generate_frames():
-    # -- Global State
-    global current_student_status
-    global last_time_seen
     global camera
 
 
@@ -178,84 +218,16 @@ def generate_frames():
 
             #Flip the frame horizontally for a 'mirror' effect (more naturally for users)
             frame = cv2.flip(frame,1)
-            #Mediapipe Read RGB, and the camera gives yus BGR so let's change it
-            rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            
-            # The new Tasks API requires converting th frame to an 'mp.Image' first         
-            mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
-
-            #Run Inference
-            detection_result = detector.detect(mp_image)
-
-            # Default state is Distracted
-            current_status = 'DISTRACTED'
-            text_color = (0, 0, 255)
-
-        #Draw Results if a face is found
-
-        if detection_result.face_landmarks:
-
-            # We had a problem, Sometimes the model lost the face for a few frames even when the user was clearly in front of the camera.
-            # To avoid a flickering effect between "Studying" and "Distracted" states, we implement
-            # a simple cooldown period. If the state changes, we wait for a short duration before allowing
-            # it to change again.
-
-            last_time_seen = time.time() # Update the last seen time whenever a face is detected
-
-            #If a face is found, Change the status to Stutying
-
-            # Changinf Global Variable
-            current_student_status = 1
-            current_status = 'STUDYING'
-            text_color = (0, 255, 0)
-
-            for face_landmarks in detection_result.face_landmarks:
-                #Convert the new data format back to the format the dawing utility expects
-                face_landmarks_proto = landmark_pb2.NormalizedLandmarkList()
-                face_landmarks_proto.landmark.extend([
-                    landmark_pb2.NormalizedLandmark(x=lm.x, y=lm.y, z=lm.z)
-                    for lm in face_landmarks
-                ])
-
-                # Draw the Face Mesh
-                # 1. Get the current frame dimensions
-                h, w, _ = frame.shape
-                
-                # 2. Initialize min and max variables to find the face boundaries
-                x_min, y_min = w, h
-                x_max = y_max = 0
-                
-                # 3. Loop through all the facial points to find the extreme edges
-                for landmark in face_landmarks:
-                    # Convert normalized coordinates (0.0 to 1.0) to actual pixel coordinates
-                    x, y = int(landmark.x * w), int(landmark.y * h)
-                    
-                    if x < x_min: x_min = x
-                    if y < y_min: y_min = y
-                    if x > x_max: x_max = x
-                    if y > y_max: y_max = y
-                
-                # Optional: Add a little padding so the box doesn't hug the face too tightly
-                padding = 20
-                x_min = max(0, x_min - padding)
-                y_min = max(0, y_min - padding)
-                x_max = min(w, x_max + padding)
-                y_max = min(h, y_max + padding)
-                
-                # 4. Draw the bounding box
-                # cv2.rectangle(image, top_left_corner, bottom_right_corner, color, thickness)
-                cv2.rectangle(frame, (x_min, y_min), (x_max, y_max), (0, 255, 0), 2)
-        else:
-            # If no face is detected, We check how long it's been since we last saw a face. If it's been less than 3 seconds, we keep the status as "Studying" to avoid flickering.
-            current_time = time.time()
-            last_time_seen_detected = current_time - last_time_seen
-            print(f'No face detected. Last seen: {last_time_seen_detected:.2f} seconds ago.')
-            if last_time_seen_detected > 3.0:
-                current_student_status = 0
-                print('Distracted')
-
-                #Future TensorFLow Logic will go here
-        cv2.putText(frame, 'Current Status: ' + current_status , (10,20), cv2.FONT_HERSHEY_SIMPLEX, 0.7, text_color, 2)
+            box = presence.observe(frame)
+            studying = presence.present()
+            if config.get('show_tracking', True):
+                presence.draw_pose(frame)
+                status = 'PRESENT' if studying else 'AWAY'
+                color = (0, 255, 0) if studying else (0, 0, 255)
+                if box is not None:
+                    cv2.rectangle(frame, box[:2], box[2:], color, 2)
+                cv2.putText(frame, 'Current Status: ' + status, (10, 20),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
 
         # Enconde the frame as a JPEG
         ret, buffer = cv2.imencode('.jpg', frame)
@@ -279,11 +251,10 @@ def list_cameras():
     probing each cv2 index directly and labeling by resolution (less
     friendly, but doesn't need any macOS-only dependency)."""
     if sys.platform == 'darwin':
-        cameras = [
-            {'index': cam['index'], 'label': cam['name']}
-            for cam in list_available_cameras()
-        ]
-        return jsonify({'cameras': cameras, 'currentIndex': current_camera_index})
+        with camera_lock:
+            cameras = list_available_cameras()
+            selected = resolve_camera(cameras, current_camera_id, current_camera_index)
+            return jsonify(cameras=cameras, currentIndex=selected['index'] if selected else None)
 
     cameras = []
     for index in range(MAX_CAMERA_INDEX_TO_PROBE):
@@ -311,63 +282,64 @@ def list_cameras():
 
 @app.route('/select_camera', methods=['POST'])
 def select_camera():
-    global camera, current_camera_index
-    data = request.get_json(silent=True) or {}
-    index = data.get('index')
-    if index is None:
-        return jsonify({'message': 'index is required'}), 400
-
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or type(data.get('index')) is not int or data['index'] < 0:
+        return jsonify(message='Invalid camera index'), 400
     with camera_lock:
-        # Release whatever camera is currently open before switching to the
-        # new one — two VideoCapture objects on the same or different
-        # devices at once is exactly the kind of state that caused the lag/
-        # freeze bugs we fixed earlier.
-        if camera is not None and camera.isOpened():
-            camera.release()
-        camera = None
+        return open_camera(data['index'], data.get('id'), data.get('keepOff') is True)
 
-        candidate = cv2.VideoCapture(int(index))
-        if not candidate.isOpened():
-            return jsonify({'message': 'Could not open the selected camera'}), 403
-
-        success, _ = candidate.read()
-        if not success:
-            candidate.release()
-            return jsonify({'message': 'Selected camera feed could not be accessed'}), 403
-
-        camera = candidate
-        current_camera_index = int(index)
-        save_camera_index(current_camera_index)
-        return jsonify({'message': 'Camera switched successfully', 'index': current_camera_index}), 200
 
 @app.route('/start_camera', methods=['POST'])
 def start_camera():
-    global camera
-    print("--- STARTING CAMERA ---")
     with camera_lock:
-        if camera is None or not camera.isOpened():
-            # Opens whichever camera was last selected via /select_camera
-            # (or CAMERA_INDEX/the env var default if none was ever picked).
-            camera = cv2.VideoCapture(current_camera_index)
-            if not camera.isOpened():
-                camera = None
-                return jsonify({'message': 'Camera permission denied or disconnected'}), 403
+        if camera is not None and camera.isOpened():
+            return jsonify(message='Camera is already running')
+        return open_camera(current_camera_index, current_camera_id)
 
-            suceess, test_frame = camera.read()
-            if not suceess:
-                camera.release()
-                camera = None
-                return jsonify({'message': 'Camera feed could not be accessed'}), 403
 
-            return jsonify({'message': 'camera started successfully'}), 200
+def open_camera(index, device_id, keep_off=False):
+    global camera, current_camera_index, current_camera_id
+    if sys.platform == 'darwin':
+        devices = list_available_cameras()
+        selected = resolve_camera(devices, device_id, index)
+        # An old numeric preference may now point past the only remaining device.
+        if not selected and not device_id and len(devices) == 1 and index == current_camera_index:
+            selected = devices[0]
+        if not selected:
+            return jsonify(message='Camera disconnected. Select an available camera.'), 409
+        index, device_id = selected['index'], selected['id']
 
-        return jsonify({'message': 'Camera is already running'}), 200
+    if keep_off and (camera is None or not camera.isOpened()):
+        save_config(camera_index=index, camera_id=device_id)
+        current_camera_index, current_camera_id = index, device_id
+        return jsonify(index=index)
+
+    if camera is not None:
+        camera.release()
+        camera = None
+    presence.reset()
+    backend = cv2.CAP_AVFOUNDATION if sys.platform == 'darwin' else cv2.CAP_ANY
+    candidate = cv2.VideoCapture(index, backend)
+    if not candidate.isOpened() or not candidate.read()[0]:
+        candidate.release()
+        return jsonify(message='Camera feed could not be accessed'), 403
+
+    camera = candidate
+    current_camera_index, current_camera_id = index, device_id
+    if config.get('camera_index') != index or config.get('camera_id') != device_id:
+        try:
+            save_config(camera_index=index, camera_id=device_id)
+        except OSError as error:
+            print(f'Could not save camera preference: {error}')
+    return jsonify(message='Camera started successfully', index=index)
+
 
 @app.route('/stop_camera', methods=['POST'])
 def stop_camera():
     global camera
 
     with camera_lock:
+        presence.reset()
         #release the hardware and reset the variable
         if camera is not None and camera.isOpened():
             camera.release()
@@ -382,7 +354,10 @@ def get_status():
     with camera_lock:
         if camera is None or not camera.isOpened():
             return jsonify({'status': 0})
-        return jsonify({'status': current_student_status})
+        present = presence.present()
+        settings = focus_settings()
+        moved = present and settings['enabled'] and presence.motion.triggered(time.monotonic())
+        return jsonify(status=int(present), movement=settings['mode'] if moved else None)
 
 # Use TWO underscores on each side: __name__ and __main__
 if __name__ == "__main__":

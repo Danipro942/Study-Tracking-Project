@@ -15,7 +15,7 @@ const postUserLogin = async (dataUser: LoginUser) => {
 }
 
 export const useLogin = () => {
-    return useMutation<UserToken, AxiosError, LoginUser>({
+    return useMutation<UserToken, AxiosError<{message:string}>, LoginUser>({
         mutationFn: postUserLogin,
     });
 }
